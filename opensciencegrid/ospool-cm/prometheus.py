@@ -340,6 +340,49 @@ def cm_submitters_info(collector):
         ospool_submitter_running_jobs_count.labels(ad["Name"], ad["ScheddName"]).set(int(ad["RunningJobs"]))
         ospool_submitter_held_jobs_count.labels(ad["Name"], ad["ScheddName"]).set(int(ad["HeldJobs"]))
 
+def clear():
+    # resource metrics
+    ospool_total_cpus_count.clear()
+    ospool_claimed_cpus_count.clear()
+    ospool_idle_retirement_cpus_count.clear()
+    ospool_idle_memstarvation_cpus_count.clear()
+    ospool_idle_diskstarvation_cpus_count.clear()
+    ospool_idle_blackhole_cpus_count.clear()
+    ospool_idle_other_cpus_count.clear()
+
+    # gpus
+    ospool_total_gpus_count.clear()
+    ospool_claimed_gpus_count.clear()
+    ospool_idle_gpus_count.clear()
+
+    # gpus - capability
+    ospool_total_gpus_capability.clear()
+    ospool_claimed_gpus_capability.clear()
+    ospool_idle_gpus_capability.clear()
+
+    # gpus - memory
+    ospool_total_gpus_memory.clear()
+    ospool_claimed_gpus_memory.clear()
+    ospool_idle_gpus_memory.clear()
+
+    # pool wide attributes
+    ospool_machine_ads.clear()
+    ospool_kernel_version.clear()
+    ospool_glidein_version.clear()
+    ospool_glidein_group.clear()
+    ospool_microarch.clear()
+    ospool_default_os.clear()
+    ospool_pelican_version.clear()
+    ospool_cvmfs.clear()
+    ospool_osdf.clear()
+    ospool_apptainer.clear()
+    ospool_apptainer_sif.clear()
+    ospool_firewall.clear()
+
+    # submitter metrics
+    ospool_submitter_idle_jobs_count.clear()
+    ospool_submitter_running_jobs_count.clear()
+    ospool_submitter_held_jobs_count.clear()
 
 
 if __name__ == '__main__':
@@ -362,8 +405,13 @@ if __name__ == '__main__':
     start_http_server(8000)
 
     # collect metrics
+    time_to_clear = 0
     while True:
-        # can we determine if we are in ccb or cm mode?
+        if time.time() > time_to_clear:
+            clear()
+            # clear out every 30 minutes
+            time_to_clear = time.time() + 30*60
+
         cm_resources_info(collector)
         cm_gpus(collector)
         cm_pool_attributes(collector)
